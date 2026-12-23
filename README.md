@@ -9,6 +9,34 @@
 
 ---
 
+## Architecture Diagram
+
+```mermaid
+flowchart LR
+  subgraph Sources["Async Scrapers (src/scrapers/)"]
+    PAP["papers.py (ArXiv + GitHub API)"]
+    ENT["entities.py (Startups + Products)"]
+    SIG["signals.py (News + Job Feeds)"]
+  end
+
+  subgraph Core["Enrichment & Resolution"]
+    HTML["clean_and_chunk_html()"]
+    LLM["llm_engine.py (Gemini -> Groq -> DeepSeek)"]
+    SCH["schemas.py (Pydantic Validation)"]
+    RES["resolver.py (RapidFuzz Matching)"]
+  end
+
+  subgraph Out["Outputs"]
+    JSON["data/*.json"]
+    EXP["src/export_csv.py"]
+    CSV["data/csv/*.csv"]
+  end
+
+  PAP --> JSON
+  ENT & SIG --> HTML --> LLM --> SCH --> RES --> JSON
+  JSON --> EXP --> CSV
+```
+
 ## Architecture Overview
 
 1. **Asynchronous Acquisition (`src/scrapers/`):**
